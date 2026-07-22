@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CANDLE-01 · 🕯</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#14100a;--surface:#241c0e;--border:#4a3a1d;--dim:#61502a;--muted:#7f693b;
+--soft:#b39a5f;--bright:#d8c08f;--white:#f5ead0;--hi:#fff8e8;
+--green:#27c97a;--red:#e05050;--amber:#e8a020;--blue:#4a90d9}
+body{background:var(--bg);color:var(--white);font-family:'SF Mono','Fira Code','Courier New',monospace;font-size:11px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.titlebar{background:#0d0a06;border-bottom:1px solid var(--border);padding:9px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.dots{display:flex;gap:6px}.dot{width:12px;height:12px;border-radius:50%}
+.agent-id{color:var(--soft);font-size:10px;letter-spacing:.1em;display:flex;align-items:center;gap:8px;flex:1;margin-left:6px}
+.badge{font-size:9px;padding:2px 8px;border-radius:3px;letter-spacing:.1em;font-weight:700}
+.b-live{background:rgba(39,201,122,.1);border:1px solid rgba(39,201,122,.25);color:var(--green)}
+.b-obs{background:rgba(232,160,32,.1);border:1px solid rgba(232,160,32,.3);color:var(--amber)}
+#uptime{margin-left:auto;color:var(--muted);font-size:9px}
+.layout{display:grid;grid-template-columns:1fr 300px;flex:1;overflow:hidden;min-height:0}
+.col{display:flex;flex-direction:column;overflow:hidden}
+.col-right{border-left:1px solid var(--border)}
+.phdr{background:#0d0a06;border-bottom:1px solid var(--border);padding:6px 10px;display:flex;align-items:center;gap:6px;color:var(--soft);font-size:9px;letter-spacing:.12em;flex-shrink:0}
+.phdr-pill{margin-left:auto;font-size:8px;padding:1px 6px;border-radius:2px;background:rgba(232,160,32,.12);color:var(--amber);border:1px solid rgba(232,160,32,.25)}
+.scroll{overflow-y:auto;flex:1}
+.scroll::-webkit-scrollbar{width:3px}.scroll::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:6px 10px;color:var(--muted);font-size:8px;letter-spacing:.1em;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg)}
+td{padding:6px 10px;border-bottom:1px solid #17120a;font-size:10px}
+.asset{color:var(--hi);font-weight:700}
+.pat{color:var(--bright);font-size:9px}
+.s-pos{color:var(--green);font-weight:700}.s-neg{color:var(--red);font-weight:700}.s-zero{color:var(--muted)}
+.b-STRONG_BULL{color:var(--green);font-weight:800}.b-BULL{color:var(--green)}
+.b-STRONG_BEAR{color:var(--red);font-weight:800}.b-BEAR{color:var(--red)}.b-NEUTRAL{color:var(--muted)}
+.ev{display:flex;gap:7px;align-items:flex-start;padding:4px 10px;border-bottom:1px solid #17120a}
+.ev-ts{color:var(--muted);font-size:8px;flex-shrink:0;margin-top:1px;min-width:44px}
+.ev-body{color:var(--bright);font-size:9px;line-height:1.5;flex:1}
+.ev-body b{color:var(--hi)}
+.btn{margin:8px 10px;padding:9px;border:1px solid rgba(232,160,32,.4);background:rgba(232,160,32,.08);color:var(--amber);border-radius:5px;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.08em;cursor:pointer}
+.btn:hover{background:rgba(232,160,32,.18)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);flex-shrink:0}
+.stat-item{padding:7px 10px;border-right:1px solid var(--border);text-align:center}
+.stat-item:last-child{border-right:none}
+.stat-num{color:var(--hi);font-size:14px;font-weight:700}
+.stat-lbl{color:var(--muted);font-size:8px;margin-top:2px}
+.bottombar{background:#0d0a06;border-top:1px solid var(--border);padding:6px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.bb{font-size:9px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.bb b{color:var(--soft)}.bb-sep{color:var(--dim)}
+.pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:10px;line-height:1.8}
+.note{padding:8px 12px;color:var(--muted);font-size:9px;line-height:1.6;border-bottom:1px solid var(--border)}
+.note b{color:var(--amber)}
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="dots"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e"></div><div class="dot" style="background:#28c840"></div></div>
+  <div class="agent-id">
+    <span style="color:var(--soft)">agent://</span><span style="color:var(--amber)">CANDLE-01</span>
+    <span style="color:var(--dim)">—</span>
+    <span style="color:var(--muted)">🕯 candlestick pattern reader · 16 families · 1H + 4H</span>
+    <span class="badge b-live" id="main-badge">CONNECTING</span>
+    <span class="badge b-obs">📖 PHASE 1 — OBSERVE ONLY</span>
+  </div>
+  <span id="uptime">UP: 00:00:00</span>
+</div>
+
+<div class="layout">
+  <div class="col">
+    <div class="phdr">PATTERN READS — LAST CLOSED CANDLE <span class="phdr-pill" id="read-count">0 reads</span></div>
+    <div class="note">Score is <b>bidirectional</b>: bull patterns add, bear patterns subtract (clamped ±3). Reads are taken on the last <b>closed</b> candle only — the forming candle repaints and is never scored. Context-aware: a hammer shape in an uptrend reads as a hanging man.</div>
+    <div class="scroll" id="table-wrap"><div class="empty">Waiting for first scan…</div></div>
+  </div>
+
+  <div class="col col-right">
+    <div class="phdr">CANDLE BUS <span class="phdr-pill" id="ev-count">0</span></div>
+    <div class="scroll" id="event-stream"><div class="empty">Connecting...</div></div>
+    <button class="btn" onclick="scanNow()">🕯 SCAN NOW</button>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-num" id="st-reads">0</div><div class="stat-lbl">reads</div></div>
+      <div class="stat-item"><div class="stat-num" id="st-scans">0</div><div class="stat-lbl">scans</div></div>
+      <div class="stat-item"><div class="stat-num" id="st-patterns">0</div><div class="stat-lbl">patterns</div></div>
+      <div class="stat-item"><div class="stat-num" style="color:var(--amber)">OBS</div><div class="stat-lbl">mode</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="bottombar">
+  <div class="bb"><span class="pulse" id="bb-pulse"></span> <b id="bb-status">CONNECTING</b></div>
+  <span class="bb-sep">|</span>
+  <div class="bb">GECKO <b id="bb-gecko" style="color:var(--red)">OFFLINE</b></div>
+  <span class="bb-sep">|</span>
+  <div class="bb">LAST SCAN <b id="bb-scan">—</b></div>
+  <span class="bb-sep">|</span>
+  <div class="bb" style="margin-left:auto">CANDLE-01 v1.0.0 · observe-only · Railway</div>
+</div>
+
+<script>
+let ws=null, reads={}, evTotal=0, uptimeSec=0;
+function ts(){return new Date().toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function pushEvent(body){
+  const s=document.getElementById('event-stream');
+  if(s.children.length===1&&s.children[0].className==='empty')s.innerHTML='';
+  const d=document.createElement('div');d.className='ev';
+  d.innerHTML=`<span class="ev-ts">${ts()}</span><span class="ev-body">${body}</span>`;
+  s.insertBefore(d,s.firstChild);
+  if(s.children.length>60)s.removeChild(s.lastChild);
+  evTotal++;document.getElementById('ev-count').textContent=evTotal;
+}
+function renderTable(){
+  const el=document.getElementById('table-wrap');
+  const list=Object.values(reads).sort((a,b)=>Math.abs(b.score)-Math.abs(a.score)||a.asset.localeCompare(b.asset));
+  if(!list.length){el.innerHTML='<div class="empty">No reads yet.</div>';return;}
+  let html='<table><tr><th>ASSET</th><th>TF</th><th>TREND</th><th>PATTERNS</th><th>SCORE</th><th>BIAS</th><th>PRICE</th></tr>';
+  list.forEach(r=>{
+    const sCls=r.score>0?'s-pos':r.score<0?'s-neg':'s-zero';
+    const pats=r.patterns.length?r.patterns.map(p=>p.name).join(', '):'—';
+    html+=`<tr><td class="asset">${r.asset}</td><td>${r.tf}</td><td>${r.trend}</td><td class="pat">${pats}</td><td class="${sCls}">${r.score>0?'+':''}${r.score}</td><td class="b-${r.bias}">${r.bias}</td><td>${r.price}</td></tr>`;
+  });
+  html+='</table>';
+  el.innerHTML=html;
+  document.getElementById('read-count').textContent=list.length+' reads';
+}
+function scanNow(){if(ws?.readyState===1){ws.send(JSON.stringify({type:'SCAN'}));pushEvent('Manual scan requested…');}}
+function handleEvent(ev){
+  const d=ev.data||{};
+  switch(ev.topic){
+    case 'candle.handshake':
+      setStatus('LIVE','var(--green)');
+      document.getElementById('bb-gecko').textContent=d.geckoConnected?'LIVE':'OFFLINE';
+      document.getElementById('bb-gecko').style.color=d.geckoConnected?'var(--green)':'var(--red)';
+      if(d.reads){reads=d.reads;renderTable();}
+      if(d.stats){document.getElementById('st-reads').textContent=d.stats.reads||0;
+        document.getElementById('st-scans').textContent=d.stats.scans||0;
+        document.getElementById('st-patterns').textContent=d.stats.patterns||0;}
+      pushEvent('Connected to <b>CANDLE-01</b> — the wicks will be read');
+      break;
+    case 'candle.read':
+      reads[`${d.asset}:${d.tf.toLowerCase()}`]=d;renderTable();
+      document.getElementById('st-reads').textContent=(parseInt(document.getElementById('st-reads').textContent)||0)+1;
+      if(d.patterns&&d.patterns.length){
+        document.getElementById('st-patterns').textContent=(parseInt(document.getElementById('st-patterns').textContent)||0)+d.patterns.length;
+        pushEvent(`<b>${d.asset}</b> ${d.tf}: ${d.patterns.map(p=>p.name).join(', ')} → <b class="b-${d.bias}">${d.bias}</b> (${d.score>0?'+':''}${d.score})`);
+      }
+      break;
+    case 'candle.scan.start':
+      pushEvent(`Scan #${d.scan} — ${d.assets} assets × ${(d.timeframes||[]).join('/')}`);break;
+    case 'candle.scan.complete':
+      document.getElementById('st-scans').textContent=d.scan;
+      document.getElementById('bb-scan').textContent=ts();
+      pushEvent(`Scan #${d.scan} complete — ${d.reads} reads`);break;
+    case 'candle.gecko.connected':
+      document.getElementById('bb-gecko').textContent='LIVE';document.getElementById('bb-gecko').style.color='var(--green)';break;
+  }
+}
+function setStatus(txt,col){
+  const b=document.getElementById('main-badge');
+  b.textContent=txt;b.className='badge '+(txt==='LIVE'?'b-live':'b-obs');
+  document.getElementById('bb-status').textContent=txt;
+  document.getElementById('bb-pulse').style.background=col;
+}
+function connect(){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(`${proto}://${location.host}/?agent=DASHBOARD`);
+  ws.onopen=()=>setStatus('LIVE','var(--green)');
+  ws.onmessage=e=>{try{handleEvent(JSON.parse(e.data));}catch(err){}};
+  ws.onclose=()=>{setStatus('RECONNECTING','var(--amber)');setTimeout(connect,4000);};
+  ws.onerror=()=>setStatus('ERROR','var(--red)');
+  setInterval(()=>{if(ws?.readyState===1)ws.send(JSON.stringify({type:'PING'}));},20000);
+}
+setInterval(()=>{
+  uptimeSec++;
+  const h=Math.floor(uptimeSec/3600).toString().padStart(2,'0');
+  const m=Math.floor((uptimeSec%3600)/60).toString().padStart(2,'0');
+  const s=(uptimeSec%60).toString().padStart(2,'0');
+  document.getElementById('uptime').textContent=`UP: ${h}:${m}:${s}`;
+},1000);
+connect();
+</script>
+</body>
+</html>
